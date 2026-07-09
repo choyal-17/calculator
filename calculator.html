@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ultimate Scientific Calculator</title>
+
+<style>
+body{
+    font-family: Arial;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    background:#1e1e1e;
+    gap:20px;
+}
+
+.calculator{
+    background:#2c2c2c;
+    padding:20px;
+    border-radius:15px;
+    width:320px;
+}
+
+#display{
+    width:100%;
+    height:50px;
+    font-size:22px;
+    margin-bottom:10px;
+    text-align:right;
+    padding:5px;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+button{
+    padding:15px;
+    font-size:16px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{opacity:0.8;}
+
+.operator{background:#ff9500;color:white;}
+.equal{background:#28a745;color:white;}
+.clear{background:#dc3545;color:white;}
+
+#scientificSection{
+    display:none;
+    margin-top:10px;
+}
+
+.scientific-buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+/* History */
+.history{
+    background:#2c2c2c;
+    width:220px;
+    height:400px;
+    border-radius:15px;
+    padding:15px;
+    color:white;
+    overflow-y:auto;
+}
+
+.history h3{
+    margin-top:0;
+    text-align:center;
+}
+
+.history-item{
+    padding:5px;
+    border-bottom:1px solid #444;
+    font-size:14px;
+}
+
+.clear-history{
+    background:#dc3545;
+    color:white;
+    width:100%;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+<input type="text" id="display" readonly>
+
+<div class="buttons">
+<button onclick="clearDisplay()" class="clear">C</button>
+<button onclick="deleteLast()">DEL</button>
+<button onclick="appendValue('%')" class="operator">%</button>
+<button onclick="appendValue('/')" class="operator">/</button>
+
+<button onclick="appendValue('7')">7</button>
+<button onclick="appendValue('8')">8</button>
+<button onclick="appendValue('9')">9</button>
+<button onclick="appendValue('*')" class="operator">*</button>
+
+<button onclick="appendValue('4')">4</button>
+<button onclick="appendValue('5')">5</button>
+<button onclick="appendValue('6')">6</button>
+<button onclick="appendValue('-')" class="operator">-</button>
+
+<button onclick="appendValue('1')">1</button>
+<button onclick="appendValue('2')">2</button>
+<button onclick="appendValue('3')">3</button>
+<button onclick="appendValue('+')" class="operator">+</button>
+
+<button onclick="appendValue('0')">0</button>
+<button onclick="appendValue('.')">.</button>
+<button onclick="calculate()" class="equal">=</button>
+<button onclick="toggleScientific()">Sci</button>
+</div>
+
+<div id="scientificSection">
+<div class="scientific-buttons">
+<button onclick="calculateTrig('sin')">sin</button>
+<button onclick="calculateTrig('cos')">cos</button>
+<button onclick="calculateTrig('tan')">tan</button>
+<button onclick="toggleAngleMode()" id="angleBtn" class="operator">DEG</button>
+
+<button onclick="appendValue(Math.PI)">π</button>
+<button onclick="appendValue(Math.E)">e</button>
+<button onclick="calculateFactorial()">x!</button>
+<button onclick="appendFunction('Math.sqrt(')">√</button>
+
+<button onclick="checkPalindrome()">PAL</button>
+<button onclick="checkPerfectSquare()">SQ</button>
+</div>
+</div>
+
+</div>
+
+<div class="history">
+<h3>History</h3>
+<div id="historyList"></div>
+<button onclick="clearHistory()" class="clear-history">Clear History</button>
+</div>
+
+<script>
+
+const display = document.getElementById("display");
+const historyList = document.getElementById("historyList");
+
+let angleMode="DEG";
+
+/* BASIC FUNCTIONS */
+function appendValue(value){display.value+=value;}
+function appendFunction(func){display.value+=func;}
+function clearDisplay(){display.value="";}
+function deleteLast(){display.value=display.value.slice(0,-1);}
+
+function calculate(){
+    try{
+        let expression=display.value;
+        let result=Function("return "+expression)();
+        display.value=result;
+        addToHistory(expression+" = "+result);
+    }catch{
+        alert("Invalid Expression");
+    }
+}
+
+/* SCIENTIFIC */
+function toggleScientific(){
+    const sci=document.getElementById("scientificSection");
+    sci.style.display=sci.style.display==="none"?"block":"none";
+}
+
+function toggleAngleMode(){
+    angleMode=angleMode==="DEG"?"RAD":"DEG";
+    document.getElementById("angleBtn").textContent=angleMode;
+}
+
+function calculateTrig(func){
+    let value=parseFloat(display.value);
+    if(isNaN(value))return;
+
+    let original=value;
+
+    if(angleMode==="DEG"){
+        value=value*(Math.PI/180);
+    }
+
+    let result;
+    if(func==="sin")result=Math.sin(value);
+    if(func==="cos")result=Math.cos(value);
+    if(func==="tan")result=Math.tan(value);
+
+    display.value=result;
+    addToHistory(func+"("+original+" "+angleMode+") = "+result);
+}
+
+function calculateFactorial(){
+    let num=parseInt(display.value);
+    if(isNaN(num)||num<0)return alert("Invalid Number");
+
+    let result=1;
+    for(let i=1;i<=num;i++){result*=i;}
+
+    display.value=result;
+    addToHistory(num+"! = "+result);
+}
+
+/* PALINDROME */
+function checkPalindrome(){
+    let value = display.value;
+    if(value === ""){
+        alert("Enter text or number");
+        return;
+    }
+
+    let cleaned = value.toLowerCase().replace(/\s+/g,"");
+    let reversed = cleaned.split("").reverse().join("");
+
+    if(cleaned === reversed){
+        display.value="Palindrome";
+        addToHistory(value+" → Palindrome");
+    }else{
+        display.value="Not Palindrome";
+        addToHistory(value+" → Not Palindrome");
+    }
+}
+
+/* PERFECT SQUARE */
+function checkPerfectSquare(){
+    let num=parseFloat(display.value);
+
+    if(isNaN(num) || num<0){
+        alert("Enter positive number");
+        return;
+    }
+
+    let root=Math.sqrt(num);
+
+    if(Number.isInteger(root)){
+        display.value="Perfect Square";
+        addToHistory(num+" → Perfect Square");
+    }else{
+        display.value="Not Perfect Square";
+        addToHistory(num+" → Not Perfect Square");
+    }
+}
+
+/* HISTORY */
+function addToHistory(entry){
+    const div=document.createElement("div");
+    div.className="history-item";
+    div.textContent=entry;
+    historyList.prepend(div);
+}
+
+function clearHistory(){historyList.innerHTML="";}
+
+</script>
+
+</body>
+</html>
